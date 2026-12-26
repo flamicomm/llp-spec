@@ -47,7 +47,9 @@ with runtime arguments, and the error store saves a few bytes at the cost of
 changing the documented `p->error` semantics.
 
 The concrete macro names and their defaults live in the C library
-(`llp-protocol`), not here; this document fixes only the semantics.
+(`llp-protocol`), not here; this document fixes only the semantics. The C
+library exposes the profile as `LLP4_PROFILE_LITE` (default 0 = full); the
+vendored Python reference mirrors it as `Parser(profile="lite")`.
 
 ## 3. The one observable difference
 

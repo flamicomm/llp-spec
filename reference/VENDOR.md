@@ -7,13 +7,13 @@ repository and these files must never be edited here.
 
 | File | Source | sha256 |
 |---|---|---|
-| `llp_v4.py` | `llp-protocol/scripts/llp_v4.py` | `d0fd05c99752274708515635c1dcffbe0900984ecb05f0d069142b747293e739` |
+| `llp_v4.py` | `llp-protocol/scripts/llp_v4.py` | `6806b179cc783bc5a73b9f8cf86a904f9f0002b8c64a0d6ef3a73ae59e1a4314` |
 | `llp_v4_rel.py` | `llp-protocol/scripts/llp_v4_rel.py` | `a6161a5188d668c48a009bc0b82aabdcc1cd2ff38fb79f69f4b2aeec605fd4c2` |
 
 | | |
 |---|---|
-| Source commit | `6200cac` (CNC-030 Ola 2, PR #16) |
-| Vendored on | 2026-11-20 |
+| Source commit | `8e71433` (rama `feature/v5-lite`: perfil lite en `llp_v4.py`; `llp_v4_rel.py` sin cambios desde `6200cac`) |
+| Vendored on | 2026-12-26 |
 
 ## Why a copy instead of a git submodule
 
