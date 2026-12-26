@@ -5,10 +5,10 @@ specification remains [`docs/SPEC-v4.md`](SPEC-v4.md), and nothing here
 changes a single byte on the wire. LLP v5 is a **library/profile revision**;
 the wire version stays 4.0.0.
 
-**Implementation status:** implemented in `llp-protocol` branch
-`feature/v5-lite` (`LLP4_PROFILE_LITE=1` in `include/llp_v4.h`); the vendored
-Python reference mirrors it as `Parser(profile="lite")`. Measured sizes are in
-the C library README (`scripts/measure_v4.py`).
+**Implementation status:** implemented in `llp-protocol` (`LLP4_PROFILE_LITE=1`
+in `include/llp_v4.h`); the vendored Python reference mirrors it as
+`Parser(profile="lite")`. Measured sizes are in the C library README
+(`scripts/measure_v4.py`).
 
 **Companion documents:**
 - Implementation plan and measured variants:
@@ -43,7 +43,7 @@ top of the unchanged v4 wire format:
 | `parser_init` guards | runtime guards (NULL buffer, timeout clamps) | same guards as `full` |
 | `error` field | written on every byte | same semantics as `full` |
 | CRC | table or bitwise (build's choice) | bitwise by default, table available |
-| Conformance corpus | every category, including `timing.json` | every category **except `timing.json`** when the timeout is disabled |
+| Conformance corpus | every case, including `timing.json` | every case **except the `LLP_ERR_TIMEOUT` cases of `timing.json`** when the timeout is disabled |
 
 The profile was sized by measurement (Phase 1 results in the implementation
 plan): guard-free init and error-only-on-failure were evaluated and rejected —
@@ -60,8 +60,9 @@ vendored Python reference mirrors it as `Parser(profile="lite")`.
 
 When a `lite` build disables the inter-byte timeout:
 
-- `LLP_ERR_TIMEOUT` is **not reported**. The `timing.json` category of the
-  conformance corpus does not apply to such builds (full-only).
+- `LLP_ERR_TIMEOUT` is **not reported**. The `LLP_ERR_TIMEOUT` cases of
+  `timing.json` do not apply to such builds (full-only); the other
+  `timing.json` cases still apply.
 - A truncated frame is discarded at the **next magic / resync** instead of
   by a timer.
 - Nothing partial is ever delivered: the "no corrupted frame reaches the
@@ -89,7 +90,7 @@ python3 scripts/measure_v4.py --budget
 The reference target motivating the profile: an ATtiny13A receive-only node
 whose complete firmware occupies ~1016 B of 1024 B, of which the parser is
 the largest component. The profile aims to reduce the parser by roughly a
-third; re-derive both numbers with the commands above before using them.
+quarter; re-derive both numbers with the commands above before using them.
 
 ## 5. Out of scope
 
@@ -101,8 +102,9 @@ third; re-derive both numbers with the commands above before using them.
 
 An implementation claiming the lite profile **must**:
 
-1. Pass every conformance case in `vectors/` except `timing.json` when the
-   timeout is disabled — same frames, same errors, same order.
+1. Pass every conformance case in `vectors/` except the `LLP_ERR_TIMEOUT`
+   cases of `timing.json` when the timeout is disabled — same frames, same
+   errors, same order (the other `timing.json` cases still apply).
 2. Document which profile it ships (full or lite) and, for lite, whether
    the timeout is present.
 3. Keep the "no side effects before CRC validation" invariant (SPEC-v4 §6)
