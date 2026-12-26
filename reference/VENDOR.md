@@ -12,7 +12,7 @@ repository and these files must never be edited here.
 
 | | |
 |---|---|
-| Source commit | `a1e046c` (PR #19: perfil lite en `llp_v4.py`; `llp_v4_rel.py` sin cambios desde `6200cac`) |
+| Source commit | `1071328` (PR #19: perfil lite en `llp_v4.py`; `llp_v4_rel.py` sin cambios desde `6200cac`) |
 | Vendored on | 2026-12-26 |
 
 ## Why a copy instead of a git submodule
@@ -38,11 +38,12 @@ python3 tools/check_vendor.py \
 ```
 
 The weekly `drift-watch` workflow (`.github/workflows/drift-watch.yml`) fetches
-the published `main` branch and diffs `llp_v4.py` against it. It warns, it does
-not block pull requests: a change to the reference is a specification change and
-has to go through review here first. It does not cover `llp_v4_rel.py` yet;
-`tools/check_vendor.py` does pin that file, and the workflow should compare both
-copies when it is next touched.
+the `llp-protocol` branch selected by the `LLP_PROTOCOL_REF` repository
+variable (falling back to `dev`) and diffs `llp_v4.py` against it. It warns, it
+does not block pull requests: a change to the reference is a specification
+change and has to go through review here first. It does not cover
+`llp_v4_rel.py` yet; `tools/check_vendor.py` does pin that file, and the
+workflow should compare both copies when it is next touched.
 
 ## Updating
 
