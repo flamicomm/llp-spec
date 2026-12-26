@@ -75,7 +75,7 @@ cites de memoria.
 | `docs/SPEC-v4.md` | norma del wire: estados, errores, timeouts, invariantes |
 | `docs/RELIABILITY.md` | norma del perfil R1: canales 1/2/3, dedup, HELLO |
 | `docs/CONFORMANCE.md` | schema de vectores, reglas por `kind` y checklist |
-| `docs/V5-PROFILE.md` | guía no normativa del perfil de bajos recursos (v5, wire v4 sin cambios) |
+| `docs/LITE-PROFILE.md` | guía no normativa del perfil lite de bajos recursos (wire v4 sin cambios) |
 
 Un cambio de wire actualiza la spec **y** los vectores en el mismo cambio; el
 `README.md` lo resume, no lo define.

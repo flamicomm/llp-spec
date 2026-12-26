@@ -1,9 +1,10 @@
-# LLP v5 — low-resource implementation profile
+# LLP v4 — low-resource implementation profile (lite)
 
 **Status:** informational. This document is **non-normative**: the wire
 specification remains [`docs/SPEC-v4.md`](SPEC-v4.md), and nothing here
-changes a single byte on the wire. LLP v5 is a **library/profile revision**;
-the wire version stays 4.0.0.
+changes a single byte on the wire. The lite profile is a **minor, opt-in
+library feature (release 4.1.0)**; the wire version stays 4.0.0 and this is
+not a new protocol generation.
 
 **Implementation status:** implemented in `llp-protocol` (`LLP4_PROFILE_LITE=1`
 in `include/llp_v4.h`); the vendored Python reference mirrors it as
@@ -12,26 +13,26 @@ in `include/llp_v4.h`); the vendored Python reference mirrors it as
 
 **Companion documents:**
 - Implementation plan and measured variants:
-  [`llp-protocol/docs/plans/V5-LITE.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/plans/V5-LITE.md)
+  [`llp-protocol/docs/plans/LITE-PROFILE.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/plans/LITE-PROFILE.md)
 - Decision record (ADR-012):
   [`llp-protocol/docs/DECISIONS.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/DECISIONS.md)
 
 ---
 
-## 1. What v5 is
+## 1. What the lite profile is
 
-LLP v5 adds a documented **low-resource profile** for 1–2 KB-flash
-microcontrollers (reference target: ATtiny13A, 1 KB flash / 64 B RAM), on
-top of the unchanged v4 wire format:
+Release 4.1.0 adds a documented **low-resource profile** ("lite") to LLP v4
+for 1–2 KB-flash microcontrollers (reference target: ATtiny13A, 1 KB flash /
+64 B RAM), on top of the unchanged v4 wire format:
 
 - **Same wire.** Magic, `LEN`, `CHANNEL`, CRC16-CCITT-FALSE, byte stuffing,
-  resync semantics and error codes are exactly v4. v4 and v5 nodes
+  resync semantics and error codes are exactly v4. Full and lite builds
   interoperate on the same bus with no negotiation and no version byte.
 - **Same guarantees.** A frame reaches the application only after its CRC
   validates, resynchronisation stays bounded, work per byte stays O(1).
 - **No specification bump.** Because no wire byte changes, the major version
-  of this specification does not move; "v5" is the library release that
-  ships the profile.
+  of this specification does not move; the profile ships as a minor library
+  release (4.1.0).
 
 ## 2. Profiles
 
@@ -84,7 +85,7 @@ python3 scripts/measure_v4.py --budget
 
 # Tiny-MCU parser footprint (Gate 0 method, avr-gcc -Os, no LTO)
 #   parser = text(probe.o) - text(baseline.o)
-#   see llp-protocol/docs/plans/V5-LITE.md §1 for the exact command
+#   see llp-protocol/docs/plans/LITE-PROFILE.md §1 for the exact command
 ```
 
 The reference target motivating the profile: an ATtiny13A receive-only node
@@ -95,7 +96,7 @@ quarter; re-derive both numbers with the commands above before using them.
 ## 5. Out of scope
 
 - Profile R1 (reliable command channel) is untouched: it is optional today
-  and stays optional under v5.
+  and stays optional with the lite profile.
 - No new channels, no new error codes, no negotiation, no dual-format mode.
 
 ## 6. Conformance expectations for `lite`

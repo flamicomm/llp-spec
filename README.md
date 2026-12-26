@@ -174,7 +174,7 @@ llp-spec/
 │   ├── SPEC-v4.md                 # normative wire specification
 │   ├── RELIABILITY.md             # normative Profile R1 (reliable command channel)
 │   ├── CONFORMANCE.md             # vector schema, per-kind rules and checklist
-│   └── V5-PROFILE.md              # non-normative low-resource profile guide
+│   └── LITE-PROFILE.md            # non-normative low-resource profile guide
 ├── schema/
 │   ├── vector.schema.json         # JSON Schema 2.0.0 (draft-07)
 │   └── CHANGELOG.md               # schema history
