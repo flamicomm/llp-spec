@@ -16,7 +16,7 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     env:
-      LIBRARY_REF: ${{ vars.LLP_PROTOCOL_REF || 'feature/v4.0.0' }}
+      LIBRARY_REF: ${{ vars.LLP_PROTOCOL_REF || 'dev' }}
     steps:
       - uses: actions/checkout@v4
 
