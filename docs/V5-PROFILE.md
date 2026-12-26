@@ -1,0 +1,102 @@
+# LLP v5 — low-resource implementation profile
+
+**Status:** informational. This document is **non-normative**: the wire
+specification remains [`docs/SPEC-v4.md`](SPEC-v4.md), and nothing here
+changes a single byte on the wire. LLP v5 is a **library/profile revision**;
+the wire version stays 4.0.0.
+
+**Companion documents:**
+- Implementation plan and measured variants:
+  [`llp-protocol/docs/plans/V5-LITE.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/plans/V5-LITE.md)
+- Decision record (ADR-012):
+  [`llp-protocol/docs/DECISIONS.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/DECISIONS.md)
+
+---
+
+## 1. What v5 is
+
+LLP v5 adds a documented **low-resource profile** for 1–2 KB-flash
+microcontrollers (reference target: ATtiny13A, 1 KB flash / 64 B RAM), on
+top of the unchanged v4 wire format:
+
+- **Same wire.** Magic, `LEN`, `CHANNEL`, CRC16-CCITT-FALSE, byte stuffing,
+  resync semantics and error codes are exactly v4. v4 and v5 nodes
+  interoperate on the same bus with no negotiation and no version byte.
+- **Same guarantees.** A frame reaches the application only after its CRC
+  validates, resynchronisation stays bounded, work per byte stays O(1).
+- **No specification bump.** Because no wire byte changes, the major version
+  of this specification does not move; "v5" is the library release that
+  ships the profile.
+
+## 2. Profiles
+
+| | `full` (default) | `lite` |
+|---|---|---|
+| Wire | v4.0.0 | v4.0.0 |
+| Inter-byte timeout | implemented, default 2000 ms | **opt-out** (a build may remove the check) |
+| Resync routines | `begin`/`fail`/`discard` as separate bodies | one unified minimal-state reset |
+| `parser_init` guards | runtime guards (NULL buffer, timeout clamps) | guard-free init (contract documented, caller responsible) |
+| `error` field | written on every byte | written only on failure |
+| CRC | table or bitwise (build's choice) | bitwise by default, table available |
+| Conformance corpus | every category, including `timing.json` | every category **except `timing.json`** when the timeout is disabled |
+
+The concrete macro names and their defaults live in the C library
+(`llp-protocol`), not here; this document fixes only the semantics.
+
+## 3. The one observable difference
+
+When a `lite` build disables the inter-byte timeout:
+
+- `LLP_ERR_TIMEOUT` is **not reported**. The `timing.json` category of the
+  conformance corpus does not apply to such builds (full-only).
+- A truncated frame is discarded at the **next magic / resync** instead of
+  by a timer.
+- Nothing partial is ever delivered: the "no corrupted frame reaches the
+  application" guarantee is untouched, because the CRC check is unchanged.
+
+Everything else — frames delivered, error codes, resync behaviour, event
+ordering — must remain exactly what the v4 vectors demand. A lite build
+that cannot reproduce the corpus (minus `timing.json`) is **not conformant**
+and must not ship.
+
+## 4. How sizes are measured
+
+No size belongs in this document permanently: derive them with the commands
+in the implementation repository.
+
+```bash
+# C library budgets (ATmega328P, host) — llp-protocol
+python3 scripts/measure_v4.py --budget
+
+# Tiny-MCU parser footprint (Gate 0 method, avr-gcc -Os, no LTO)
+#   parser = text(probe.o) - text(baseline.o)
+#   see llp-protocol/docs/plans/V5-LITE.md §1 for the exact command
+```
+
+The reference target motivating the profile: an ATtiny13A receive-only node
+whose complete firmware occupies ~1016 B of 1024 B, of which the parser is
+the largest component. The profile aims to reduce the parser by roughly a
+third; re-derive both numbers with the commands above before using them.
+
+## 5. Out of scope
+
+- Profile R1 (reliable command channel) is untouched: it is optional today
+  and stays optional under v5.
+- No new channels, no new error codes, no negotiation, no dual-format mode.
+
+## 6. Conformance expectations for `lite`
+
+An implementation claiming the lite profile **must**:
+
+1. Pass every conformance case in `vectors/` except `timing.json` when the
+   timeout is disabled — same frames, same errors, same order.
+2. Document which profile it ships (full or lite) and, for lite, whether
+   the timeout is present.
+3. Keep the "no side effects before CRC validation" invariant (SPEC-v4 §6)
+   — the profile never relaxes it.
+
+---
+
+**Document:** low-resource profile guide (non-normative)
+**Wire:** v4.0.0, unchanged
+**Decisions:** ADR-012 in `llp-protocol/docs/DECISIONS.md`
