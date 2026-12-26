@@ -34,11 +34,17 @@ top of the unchanged v4 wire format:
 |---|---|---|
 | Wire | v4.0.0 | v4.0.0 |
 | Inter-byte timeout | implemented, default 2000 ms | **opt-out** (a build may remove the check) |
-| Resync routines | `begin`/`fail`/`discard` as separate bodies | one unified minimal-state reset |
-| `parser_init` guards | runtime guards (NULL buffer, timeout clamps) | guard-free init (contract documented, caller responsible) |
-| `error` field | written on every byte | written only on failure |
+| Resync routines | `begin`/`fail`/`discard` as separate bodies | one shared minimal-state reset (implementation detail, no observable change) |
+| `parser_init` guards | runtime guards (NULL buffer, timeout clamps) | same guards as `full` |
+| `error` field | written on every byte | same semantics as `full` |
 | CRC | table or bitwise (build's choice) | bitwise by default, table available |
 | Conformance corpus | every category, including `timing.json` | every category **except `timing.json`** when the timeout is disabled |
+
+The profile was sized by measurement (Phase 1 results in the implementation
+plan): guard-free init and error-only-on-failure were evaluated and rejected —
+the guards fold away when `init` is called with constants and cost a few bytes
+with runtime arguments, and the error store saves a few bytes at the cost of
+changing the documented `p->error` semantics.
 
 The concrete macro names and their defaults live in the C library
 (`llp-protocol`), not here; this document fixes only the semantics.
