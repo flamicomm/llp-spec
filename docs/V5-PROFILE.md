@@ -5,6 +5,11 @@ specification remains [`docs/SPEC-v4.md`](SPEC-v4.md), and nothing here
 changes a single byte on the wire. LLP v5 is a **library/profile revision**;
 the wire version stays 4.0.0.
 
+**Implementation status:** implemented in `llp-protocol` branch
+`feature/v5-lite` (`LLP4_PROFILE_LITE=1` in `include/llp_v4.h`); the vendored
+Python reference mirrors it as `Parser(profile="lite")`. Measured sizes are in
+the C library README (`scripts/measure_v4.py`).
+
 **Companion documents:**
 - Implementation plan and measured variants:
   [`llp-protocol/docs/plans/V5-LITE.md`](https://github.com/flamicomm/llp-protocol/blob/dev/docs/plans/V5-LITE.md)
